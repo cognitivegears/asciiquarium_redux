@@ -134,6 +134,9 @@ restock_after_seconds = 20.0   # Time below threshold before restock
 restock_min_fraction = 0.6     # Threshold: fraction of target count
 fish_tank = true               # If true, fish turn before hitting left/right edges
 fish_tank_margin = 0           # Columns from each side considered the glass margin
+autoscroll = false             # Pan back and forth when fish_tank is false
+autoscroll_interval = 0.2      # Seconds between automatic steps
+autoscroll_step = 1            # Columns per automatic step
 ```
 
 ### Settings Reference
@@ -151,6 +154,9 @@ fish_tank_margin = 0           # Columns from each side considered the glass mar
 | `restock_min_fraction`  | float      | `0.6`      | `0.1-1.0`    | Threshold fraction of target fish count that defines "low"                                       |
 | `fish_tank`             | boolean    | `true`     | -            | Treat scene as a tank; fish turn before reaching side edges                                      |
 | `fish_tank_margin`      | integer    | `0`        | `0-40`       | Margin (columns) from each side where fish will turn when `fish_tank` is true                    |
+| `autoscroll` | boolean | `false` | - | Pan the view back and forth in a wide scene. Ignored in fish tank mode. |
+| `autoscroll_interval` | float | `0.2` | ≥ 0.01 | Seconds per step, independent of fish speed. |
+| `autoscroll_step` | integer | `1` | ≥ 1 | Columns per step. The view stops at each edge before reversing. |
 
 ### Example Configurations
 
