@@ -340,6 +340,9 @@ class Settings:
     scene_offset: int = 0
     # Panning step size as a fraction of current screen width (e.g., 0.2 = 20% of screen width)
     scene_pan_step_fraction: float = 0.2
+    autoscroll: bool = False
+    autoscroll_interval: float = 0.2
+    autoscroll_step: int = 1
     # Rendering options
     solid_fish: bool = True
     start_screen: bool = True
@@ -554,6 +557,11 @@ def _parse_scene_settings(s: Settings, scene: dict) -> None:
     # Fish tank mode
     _safe_set_bool(s, "fish_tank", scene)
     _safe_set_int(s, "fish_tank_margin", scene)
+    _safe_set_bool(s, "autoscroll", scene)
+    _safe_set_float(s, "autoscroll_interval", scene)
+    _safe_set_int(s, "autoscroll_step", scene)
+    s.autoscroll_interval = max(0.01, s.autoscroll_interval)
+    s.autoscroll_step = max(1, s.autoscroll_step)
     # Accept kebab-case aliases
     try:
         if "fish-tank" in scene:

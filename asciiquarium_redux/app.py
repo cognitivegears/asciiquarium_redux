@@ -179,6 +179,8 @@ class AsciiQuarium:
         self.specials: List[Actor] = []
         self.decor: List[Actor] = []  # persistent background actors (e.g., treasure chest)
         self._paused: bool = False
+        self._pan_elapsed = 0.0
+        self._pan_direction = 1
         self._special_timer: float = random.uniform(
             self.settings.spawn_start_delay_min, self.settings.spawn_start_delay_max
         )
@@ -445,6 +447,26 @@ class AsciiQuarium:
             # Opaque per-row background to prevent see-through, but no full-rect cutoffs
             draw_sprite_masked_with_bg(screen, lines, CASTLE_MASK, castle_x, castle_y, Screen.COLOUR_WHITE, Screen.COLOUR_BLACK)
 
+    def _autoscroll(self, offset: int, limit: int, dt: float) -> int:
+        """Advance from the current view, including any manual panning."""
+        if not self.settings.autoscroll or limit == 0:
+            self._pan_elapsed = 0.0
+            return offset
+        if self._paused:
+            return offset
+
+        interval = max(0.01, self.settings.autoscroll_interval)
+        step = max(1, self.settings.autoscroll_step)
+        self._pan_elapsed += max(0.0, dt)
+        while self._pan_elapsed + 1e-9 >= interval:
+            self._pan_elapsed -= interval
+            if offset == 0:
+                self._pan_direction = 1
+            elif offset == limit:
+                self._pan_direction = -1
+            offset = max(0, min(limit, offset + self._pan_direction * step))
+        return offset
+
     def update(self, dt: float, screen: Screen, frame_no: int) -> None:
         """Update simulation state and render the current frame.
 
@@ -456,8 +478,6 @@ class AsciiQuarium:
             screen: Screen interface for rendering and dimension queries
             frame_no: Current frame number for debugging and timing
         """
-        dt *= self.settings.speed
-
         # Compute scene width and clamp view offset when fish_tank is disabled
         try:
             if not bool(getattr(self.settings, "fish_tank", True)):
@@ -469,11 +489,12 @@ class AsciiQuarium:
             max_off = max(0, int(scene_width) - int(screen.width))
             cur_off = int(getattr(self.settings, "scene_offset", 0))
             cur_off = max(0, min(cur_off, max_off))
-            setattr(self.settings, "scene_offset", cur_off)
+            self.settings.scene_offset = self._autoscroll(cur_off, max_off, dt)
         except Exception:
             pass
 
         if not self._paused:
+            dt *= self.settings.speed
             self._update_all_entities(dt, screen)
             self._maybe_restock(dt, screen)
 
